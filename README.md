@@ -23,4 +23,4 @@ Environment variables (set in Vercel, never committed): `GOOGLE_GENERATIVE_AI_AP
 
 ## Deploys
 
-The Vercel project `praxy-seeker-agent` lives in the Praxy Vercel account (om-1654) and serves https://praxy-seeker-agent.vercel.app. Git deploys switch on once the project is connected to this repo in Vercel (Settings → Git, production branch `seeker-desk`); until then deploys run by hand with `vercel deploy --prod` while logged in to that account.
+The Vercel project `praxy-seeker-agent` lives in the Praxy Vercel account (om-1654) and serves https://praxy-seeker-agent.vercel.app. It is connected to this repo: every push to `seeker-desk` builds and goes to production. Other branches get preview deploys.
