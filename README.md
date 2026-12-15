@@ -23,4 +23,4 @@ Environment variables (set in Vercel, never committed): `GOOGLE_GENERATIVE_AI_AP
 
 ## Deploys
 
-Production deploys run by hand from this folder with `vercel deploy --prod` (Vercel project `praxy-seeker-agent`), which serves https://praxy-seeker-agent.vercel.app. The project is not connected to this repo yet: Vercel's GitHub app needs access to om-praxy/praxy-seeker-desk first, so pushes here don't deploy.
+The Vercel project `praxy-seeker-agent` lives in the Praxy Vercel account (om-1654) and serves https://praxy-seeker-agent.vercel.app. Git deploys switch on once the project is connected to this repo in Vercel (Settings → Git, production branch `seeker-desk`); until then deploys run by hand with `vercel deploy --prod` while logged in to that account.
