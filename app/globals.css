@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* Praxy Blue System (DESIGN.md, adopted 3 Dec 2026): one blue family, ice-white canvas. */
+@theme {
+  --font-sans: var(--font-outfit), system-ui, sans-serif;
+  --color-ink: #0a1a36;
+  --color-petrol: #1d4fd8;
+  --color-action-hover: #1740b0;
+  --color-sky: #38a3ff;
+  --color-deep: #0b2a6f;
+  --color-navy: #071530;
+  --color-neon: #0b1d44;
+  --color-neon-top: #13306b;
+  --color-neon-icon: #7fd0ff;
+  --color-canvas: #f7f9ff;
+  --color-hero: #eaf1ff;
+  --color-paper: #ffffff;
+  --color-soft: #eef3fd;
+  --color-tint: #e4ecfd;
+  --color-muted: #4f5d78;
+  --color-line: #dbe3f3;
+  --color-ok: #2d6b48;
+  --color-ok-soft: #edf5f0;
+  --color-warn: #805900;
+  --color-warn-soft: #fff8e8;
+  --color-danger: #a32015;
+  --shadow-float: 0 1px 2px rgb(11 42 111 / 0.05), 0 12px 32px -12px rgb(11 42 111 / 0.18);
+  --radius-card: 20px;
+}
+
+html { background: var(--color-canvas); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+body { overflow-x: hidden; }
+
+.blueprint {
+  background-image:
+    linear-gradient(rgb(29 79 216 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(29 79 216 / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 85%);
+}
+.accent-text { background: linear-gradient(90deg, #1d4fd8, #3b82f6, #0ea5e9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn-primary { background: linear-gradient(135deg, #3b7bff 0%, #1d4fd8 55%, #1a3fae 100%); }
+.btn-neon {
+  background: linear-gradient(180deg, var(--color-neon-top), var(--color-neon));
+  box-shadow: 0 0 0 1px rgb(56 163 255 / 0.35), 0 8px 24px -6px rgb(56 163 255 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  position: relative; overflow: hidden;
+}
+.btn-neon::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgb(127 208 255 / 0.35) 50%, transparent 70%);
+  transform: translateX(-120%); animation: sweep 3.2s ease-in-out infinite;
+}
+@keyframes sweep { 60%, 100% { transform: translateX(120%); } }
+.aurora { animation: float 14s ease-in-out infinite alternate; }
+.aurora.b { animation-duration: 18s; animation-delay: -6s; }
+@keyframes float { to { transform: translate3d(40px, 24px, 0) scale(1.08); } }
+.scan::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 40%;
+  background: var(--color-sky); animation: scan 1.1s ease-in-out infinite;
+}
+@keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+.travel { animation: travel 2.6s linear infinite; }
+@keyframes travel { from { transform: translateX(0); } to { transform: translateX(100%); } }
+.ping { animation: ping 1.8s ease-out infinite; }
+@keyframes ping { from { transform: scale(1.1); opacity: 0.55; } to { transform: scale(1.45); opacity: 0; } }
+.rise { animation: rise 0.45s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.grow { transform-origin: left; animation: grow 0.7s ease-out both; }
+@keyframes grow { from { transform: scaleX(0); } }
+.blink { animation: blink 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* funnel: one sky dot drips from the wide top to the tip, on a loop */
+.drip { animation: drip 3.2s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes drip { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(320px); opacity: 0; } }
+
+/* /pitch deck: reveal on enter, idle mascot bob, bar fill (transform/opacity only) */
+.slide .rv { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.slide[data-on] .rv { opacity: 1; transform: none; }
+.bob { animation: bob 4.5s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-8px) rotate(-1.5deg); } }
+.fill { width: var(--w); transform-origin: left; transform: scaleX(0); transition: transform 1.2s cubic-bezier(.2,.7,.2,1) .5s; }
+.slide[data-on] .fill { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .slide .rv, .fill { opacity: 1; transform: none; } }
