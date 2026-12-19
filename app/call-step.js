@@ -61,7 +61,7 @@ export default function CallStep({ refId, profile, picks }) {
           <ol className="mt-1.5 space-y-1">{picks.slice(0, 3).map((j, i) => <li key={j.k} className="truncate"><span className="font-mono text-[11px] text-petrol">0{i + 1}</span> {j.t} <span className="text-muted">at {j.o}</span></li>)}</ol>
         </div>
       ) : (
-        <textarea aria-label="Who are they" value={about} onChange={(e) => setAbout(e.target.value)} rows={2} maxLength={600} placeholder="Om Umrania, AI PM jobs in Bengaluru, linkedin.com/in/omumrania" className={`${field} resize-none`} />
+        <textarea aria-label="Who are they" value={about} onChange={(e) => setAbout(e.target.value)} rows={2} maxLength={600} placeholder="Asha Rao, AI PM jobs in Bengaluru, linkedin.com/in/asharao" className={`${field} resize-none`} />
       )}
       <input aria-label="Seeker's mobile number" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="off" placeholder="+91 98765 43210" className={field} />
       <div className="flex flex-wrap items-center gap-3">
