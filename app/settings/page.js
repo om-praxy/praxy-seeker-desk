@@ -82,6 +82,7 @@ export default function Settings() {
             <span className="flex items-center gap-3"><input type="range" min="0" max="90" step="5" value={s.min_fit} onChange={set("min_fit")} className="w-full accent-[#1d4fd8]" /><b className="w-10 text-right tabular-nums">{s.min_fit}</b></span>
           </Row>
           <Row label="Owner" hint="Name stamped on queue rows."><input value={s.owner} onChange={set("owner")} className={field} /></Row>
+          <Row label="Operator key" hint="Unlocks the Call step (phone calls cost Bolna credit). Saved in this browser only."><input type="password" autoComplete="off" value={s.operator_key || ""} onChange={set("operator_key")} className={field} /></Row>
           <Row label="Minutes per post by hand" hint="Used for hand work saved and the cost comparison."><input type="number" min="1" max="120" value={s.minutes_per_post} onChange={set("minutes_per_post")} className={field} /></Row>
           <Row label="Hourly cost of a person (₹)" hint="What an hour of growth time costs. Assumption, edit to yours."><input type="number" min="0" value={s.hourly_inr} onChange={set("hourly_inr")} className={field} /></Row>
           <Row label="USD to INR" hint="For showing model cost in rupees."><input type="number" min="1" step="0.5" value={s.usd_inr} onChange={set("usd_inr")} className={field} /></Row>

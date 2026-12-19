@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULTS, funnel, getSettings, inr, runLog, seenBox, store, usd } from "@/lib/client";
 import { Header, Pose } from "./nav";
 import CallWidget from "./call/widget";
+import CallStep from "./call-step";
 
 const STAGES = [
   ["read", "Read", "the post"],
@@ -616,8 +617,14 @@ export default function Page() {
           </Card>
         </div>
 
+        {run?.picks?.length > 0 && run.profile && "link" in run && rec.current?.id && (
+          <Card n="3" title="Call" id="call" className="mb-6 scroll-mt-24" right={<span className="text-xs text-muted">Bolna phone call · operator</span>}>
+            <CallStep refId={String(rec.current.id)} profile={run.profile} picks={run.picks} />
+          </Card>
+        )}
+
         
-        <Card n="3" title="Approval queue · mock CRM" className="mb-6"
+        <Card n="4" title="Approval queue · mock CRM" className="mb-6"
           right={<div className="flex gap-2"><button onClick={exportCsv} className="rounded-lg bg-soft px-3 py-1.5 text-xs font-medium hover:bg-tint">Export CSV</button><button onClick={() => { if (confirm("Clear the queue on this browser?")) saveQ([]); }} className="rounded-lg bg-soft px-3 py-1.5 text-xs font-medium hover:bg-tint">Clear</button></div>}>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm max-sm:block">

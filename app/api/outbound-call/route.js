@@ -1,0 +1,49 @@
+import { timingSafeEqual } from 'node:crypto';
+import { REF, callData, connected, getProfile } from '@/lib/memory';
+
+// The Desk's Call step: an operator places a Bolna phone call to a seeker who asked for one (D23: no cold calls).
+// POST {ref, phone, consent} → the agent calls `phone` with this draft's profile, built from memory (channel phone).
+// GET ?id=<execution_id>     → the call's live status.
+// Operator-only: needs the x-operator-key header. The number goes to Bolna only; it is never stored or logged here.
+export const dynamic = 'force-dynamic';
+const AGENT = process.env.BOLNA_AGENT_ID || '43144e4a-d306-4340-aeba-0f28309fd809'; // Praxy · Seeker Call v1
+const API = 'https://api.bolna.ai';
+const MAX_CALLS = 3;
+const PHONE = /^\+91[6-9]\d{9}$/; // shortcut: Indian mobiles only, widen when calls go outside India
+
+function deny(req) {
+  const key = process.env.BOLNA_API_KEY, op = process.env.DESK_OPERATOR_KEY;
+  if (!key || !op || !connected()) return Response.json({ error: 'Phone calls are not connected: set BOLNA_API_KEY, DESK_OPERATOR_KEY and DATABASE_URL' }, { status: 503 });
+  const got = Buffer.from(req.headers.get('x-operator-key') || ''), want = Buffer.from(op);
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return Response.json({ error: 'Add the operator key in Settings to place calls' }, { status: 401 });
+  return null;
+}
+
+export async function POST(req) {
+  const no = deny(req); if (no) return no;
+  const b = await req.json().catch(() => ({}));
+  const ref = String(b.ref || ''), phone = String(b.phone || '').replace(/[\s-]/g, '');
+  if (!REF.test(ref)) return Response.json({ error: 'ref must be the draft number' }, { status: 400 });
+  if (!PHONE.test(phone)) return Response.json({ error: 'Enter an Indian mobile number as +91 followed by 10 digits' }, { status: 400 });
+  if (b.consent !== true) return Response.json({ error: 'Confirm the seeker asked for this call' }, { status: 400 });
+  const prof = await getProfile(ref);
+  if (!prof.found || !prof.slots?.job1) return Response.json({ error: 'This draft has no saved profile with jobs yet' }, { status: 404 });
+  if (prof.suppressed) return Response.json({ error: 'This seeker asked not to be contacted' }, { status: 403 });
+  if (prof.calls >= MAX_CALLS) return Response.json({ error: 'This seeker already had 3 calls' }, { status: 429 });
+  const body = { agent_id: AGENT, recipient_phone_number: phone, user_data: callData(prof, 'phone') };
+  if (process.env.BOLNA_FROM_NUMBER) body.from_phone_number = process.env.BOLNA_FROM_NUMBER;
+  const r = await fetch(`${API}/call`, { method: 'POST', headers: { Authorization: `Bearer ${process.env.BOLNA_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return Response.json({ error: j.message || j.detail || `Bolna refused the call (${r.status})` }, { status: r.status });
+  return Response.json({ status: j.status, execution_id: j.execution_id });
+}
+
+export async function GET(req) {
+  const no = deny(req); if (no) return no;
+  const id = new URL(req.url).searchParams.get('id') || '';
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return Response.json({ error: 'id must be the call execution id' }, { status: 400 });
+  const r = await fetch(`${API}/executions/${id}`, { headers: { Authorization: `Bearer ${process.env.BOLNA_API_KEY}` } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return Response.json({ error: `Status not available (${r.status})` }, { status: r.status });
+  return Response.json({ status: j.status, secs: j.conversation_duration ?? null, ended: j.termination_reason || null }, { headers: { 'cache-control': 'no-store' } });
+}
