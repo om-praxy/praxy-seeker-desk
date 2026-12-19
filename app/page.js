@@ -108,7 +108,7 @@ const MESSY = [
 const Messy = () => (
   <section aria-labelledby="messy" className="pb-4">
     <h2 id="messy" className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-petrol">Built for messy callers</h2>
-    <ul className="grid gap-2 sm:grid-cols-5">{MESSY.map(([t, d]) => (
+    <ul className="grid gap-2 sm:grid-cols-3">{MESSY.map(([t, d]) => (
       <li key={t} className="rounded-2xl border border-line bg-paper p-3 shadow-float"><b className="text-sm font-semibold">{t}</b><p className="mt-0.5 text-xs leading-snug text-muted">{d}</p></li>
     ))}</ul>
   </section>

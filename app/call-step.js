@@ -33,11 +33,11 @@ export default function CallStep({ refId, profile, picks }) {
     if (!call?.ref || !DONE.includes(call.status) || follow !== null) return;
     let n = 0;
     const t = setInterval(async () => {
-      const j = await fetch(`/api/outbound-call?ref=${call.ref}`, { headers: { "x-operator-key": key() } }).then((r) => r.json()).catch(() => null);
-      if (j?.ready) { setFollow(j.text || ""); clearInterval(t); } else if (++n > 15) clearInterval(t);
+      const j = await fetch(`/api/outbound-call?ref=${call.ref}&id=${call.id}`, { headers: { "x-operator-key": key() } }).then((r) => r.json()).catch(() => null);
+      if (j?.ready) { setFollow(j.text || ""); clearInterval(t); } else if (++n > 15) { setFollow(false); clearInterval(t); }
     }, 4000);
     return () => clearInterval(t);
-  }, [call?.ref, call?.status, follow]);
+  }, [call?.ref, call?.id, call?.status, follow]);
 
   const place = async () => {
     setErr(""); setSending(true); setFollow(null);
@@ -79,6 +79,7 @@ export default function CallStep({ refId, profile, picks }) {
                 onClick={() => fetch("/api/outbound-call", { method: "PUT", headers: { "content-type": "application/json", "x-operator-key": key() }, body: JSON.stringify({ ref: call.ref }) }).catch(() => {})}
                 className="btn-primary justify-self-start rounded-full px-5 py-2.5 font-medium text-white">Open in WhatsApp</a>
             </div>
+          : follow === false ? <p className="text-sm text-muted">The call notes have not arrived yet. Reload in a minute.</p>
           : <p className="text-sm text-muted">They asked not to be contacted. No follow-up.</p>)}
       {err && <p className="text-sm text-warn">{err}{/operator key/i.test(err) && <> · <a href="/settings" className="font-medium text-petrol">Settings</a></>}</p>}
     </div>

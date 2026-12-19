@@ -7,7 +7,7 @@ import { findJobs, followUp, readAbout, withJobLines } from '@/lib/agent';
 // No saved profile (or no ref): a LeadOcean reverse lookup may give a name to confirm; with no match the agent asks
 // for the name. Either way it confirms who it is speaking to, then the role and city, before any search (Om, 19 Dec).
 // GET ?id=<execution_id>     → the call's live status.
-// GET ?ref=<ref>              → the WhatsApp follow-up text, once the after-call webhook has saved the facts.
+// GET ?ref=<ref>&id=<exec id>  → the WhatsApp follow-up text, once the after-call webhook has saved this call's facts.
 // PUT {ref}                   → note that the operator opened the follow-up in WhatsApp.
 // Operator-only: needs the x-operator-key header. The number goes to Bolna only; it is never stored or logged here.
 export const dynamic = 'force-dynamic';
@@ -86,7 +86,8 @@ export async function GET(req) {
   if (fref) {
     if (!REF.test(fref)) return Response.json({ error: 'ref must be the draft number' }, { status: 400 });
     const prof = await getProfile(fref);
-    if (!prof.found || !prof.facts?.call_done) return Response.json({ ready: false }, { headers: { 'cache-control': 'no-store' } });
+    const cid = sp.get('id') || ''; // this call's execution id: an earlier call's facts must not answer for it
+    if (!prof.found || !prof.facts?.call_done || (cid && prof.facts.call_done !== cid)) return Response.json({ ready: false }, { headers: { 'cache-control': 'no-store' } });
     return Response.json({ ready: true, text: await followUp(prof) }, { headers: { 'cache-control': 'no-store' } });
   }
   const id = sp.get('id') || '';
