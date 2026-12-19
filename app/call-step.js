@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { getSettings } from "@/lib/client";
 
-// Desk step 3: after a matched run, the operator places a phone call with this profile. The agent reads the
+// Desk step 3: after a matched run, the operator places a phone call with this profile (or, with no profile, to a
+// number the server must recognise first). The agent reads the
 // profile from memory by ref; the number is sent to the call route only and never saved.
 const DONE = ["completed", "call-disconnected", "no-answer", "busy", "failed", "error", "canceled", "stopped", "balance-low"];
 const LABEL = { queued: "Queued", initiated: "Dialling", ringing: "Ringing", "in-progress": "On the call", completed: "Call finished", "call-disconnected": "Call finished", "no-answer": "No answer", busy: "Line busy", failed: "Call failed", error: "Call failed", canceled: "Cancelled", stopped: "Stopped", "balance-low": "Bolna balance low" };
@@ -40,12 +41,19 @@ export default function CallStep({ refId, profile, picks }) {
 
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_1.1fr]">
+      {!profile ? (
+        <div className="min-w-0 rounded-2xl border border-line bg-soft/60 p-4 text-left text-sm">
+          <p className="font-semibold">Call a number with no draft</p>
+          <p className="mt-1.5 text-muted">Praxy looks the number up first. If it finds no one, the call is not placed. If it finds someone, the agent checks it is them, then asks for the role and city and finds three jobs live.</p>
+        </div>
+      ) : (
       <div className="min-w-0 rounded-2xl border border-line bg-soft/60 p-4 text-sm">
         <p className="font-semibold">{profile.handle} <span className="font-normal text-muted">· {profile.target_roles?.[0] || "role not stated"}{profile.cities?.[0] ? ` · ${profile.cities[0]}` : ""}</span></p>
         <p className="mt-2 text-xs font-medium uppercase tracking-wider text-muted">The agent will walk these jobs</p>
         <ol className="mt-1.5 space-y-1">{picks.slice(0, 3).map((j, i) => <li key={j.k} className="truncate"><span className="font-mono text-[11px] text-petrol">0{i + 1}</span> {j.t} <span className="text-muted">at {j.o}</span></li>)}</ol>
         <p className="mt-2 text-xs text-muted">Then the resume ask and interview prep, in two minutes. Everything comes from this draft in memory.</p>
       </div>
+      )}
       <div className="min-w-0">
         <label className="block text-xs font-medium text-muted" htmlFor="call-phone">Seeker&apos;s mobile number</label>
         <input id="call-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="off" placeholder="+91 98765 43210" className="mt-1 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-[15px] outline-none focus:border-petrol" />

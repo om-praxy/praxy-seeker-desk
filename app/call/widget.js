@@ -1,5 +1,7 @@
 "use client";
 
+import CallStep from "../call-step"; // no draft number: the operator calls a number from here instead
+
 import { useEffect, useRef, useState } from "react";
 
 // A live call with the Praxy seeker agent (Bolna). Give it a draft ref and nothing else: /api/call-session builds
@@ -71,7 +73,7 @@ export default function CallWidget({ refId, name, className = "" }) {
         {state === "error" && err}
       </p>
       {!refId ? (
-        <p className="mt-5 rounded-xl bg-soft px-3 py-2 text-sm text-muted">This link has no draft number, so the call can&apos;t start.</p>
+        <div className="mt-5"><CallStep /></div>
       ) : live || busy ? (
         <button onClick={end} className="mt-5 rounded-full bg-ink px-6 py-3 font-medium text-white">End call</button>
       ) : (
