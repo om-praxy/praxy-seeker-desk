@@ -30,7 +30,8 @@ export async function POST(req) {
   const prof = await getProfile(ref);
   if (!prof.found || !prof.slots?.job1) return Response.json({ error: 'This draft has no saved profile with jobs yet' }, { status: 404 });
   if (prof.suppressed) return Response.json({ error: 'This seeker asked not to be contacted' }, { status: 403 });
-  if (prof.calls >= MAX_CALLS) return Response.json({ error: 'This seeker already had 3 calls' }, { status: 429 });
+  const exempt = (process.env.CALL_CAP_EXEMPT || '').split(',').includes(ref); // test refs, e.g. Om's own profile
+  if (prof.calls >= MAX_CALLS && !exempt) return Response.json({ error: 'This seeker already had 3 calls' }, { status: 429 });
   const user_data = callData(prof, 'phone');
   user_data.jobs_line = (await withJobLines(prof)) || user_data.jobs_line; // research before the call: what each job looks like
   const body = { agent_id: AGENT, recipient_phone_number: phone, user_data };
