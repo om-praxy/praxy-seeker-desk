@@ -1,4 +1,4 @@
-import { REF, callData, connected, getProfile } from '@/lib/memory';
+import { REF, callData, connected, getProfile, saveFact } from '@/lib/memory';
 
 // POST /api/call-session  ← the Bolna Web Call SDK (sessionUrl mode) sends {user_data: {ref}}.
 // Only the ref is read from the browser. Every call variable comes from seeker memory on the server, then this
@@ -22,5 +22,6 @@ export async function POST(req) {
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ agent_id: AGENT, user_data: callData(prof, 'web') }),
   });
+  if (r.ok) await saveFact(prof.ref, 'call_placed', 'web', 'widget').catch(() => {});
   return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 }

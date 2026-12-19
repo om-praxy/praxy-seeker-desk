@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { REF, callData, connected, getProfile } from '@/lib/memory';
+import { REF, callData, connected, getProfile, saveFact } from '@/lib/memory';
 
 // The Desk's Call step: an operator places a Bolna phone call to a seeker who asked for one (D23: no cold calls).
 // POST {ref, phone, consent} → the agent calls `phone` with this draft's profile, built from memory (channel phone).
@@ -35,6 +35,7 @@ export async function POST(req) {
   const r = await fetch(`${API}/call`, { method: 'POST', headers: { Authorization: `Bearer ${process.env.BOLNA_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) return Response.json({ error: j.message || j.detail || `Bolna refused the call (${r.status})` }, { status: r.status });
+  await saveFact(ref, 'call_placed', 'phone', 'desk').catch(() => {});
   return Response.json({ status: j.status, execution_id: j.execution_id });
 }
 
