@@ -11,7 +11,7 @@ const LABEL = { queued: "Queued", initiated: "Dialling", ringing: "Ringing", "in
 
 export default function CallStep({ refId, profile, picks }) {
   const [phone, setPhone] = useState("+91");
-  const [links, setLinks] = useState({ linkedin: "", x: "" });
+  const [about, setAbout] = useState("");
   const [consent, setConsent] = useState(false);
   const [call, setCall] = useState(null); // {id, status, secs, ended}
   const [err, setErr] = useState("");
@@ -30,7 +30,7 @@ export default function CallStep({ refId, profile, picks }) {
 
   const place = async () => {
     setErr(""); setSending(true);
-    const body = profile ? { ref: refId, phone, consent } : { phone, consent, ...links };
+    const body = profile ? { ref: refId, phone, consent } : { phone, consent, about };
     const r = await fetch("/api/outbound-call", { method: "POST", headers: { "content-type": "application/json", "x-operator-key": key() }, body: JSON.stringify(body) }).catch(() => null);
     const j = await r?.json().catch(() => ({}));
     setSending(false);
@@ -50,10 +50,7 @@ export default function CallStep({ refId, profile, picks }) {
           <ol className="mt-1.5 space-y-1">{picks.slice(0, 3).map((j, i) => <li key={j.k} className="truncate"><span className="font-mono text-[11px] text-petrol">0{i + 1}</span> {j.t} <span className="text-muted">at {j.o}</span></li>)}</ol>
         </div>
       ) : (
-        <div className="grid gap-2 sm:grid-cols-2">
-          <input aria-label="LinkedIn profile link" value={links.linkedin} onChange={(e) => setLinks({ ...links, linkedin: e.target.value })} placeholder="linkedin.com/in/…" autoComplete="off" className={field} />
-          <input aria-label="X handle" value={links.x} onChange={(e) => setLinks({ ...links, x: e.target.value })} placeholder="@ X handle" autoComplete="off" className={field} />
-        </div>
+        <textarea aria-label="Who are they" value={about} onChange={(e) => setAbout(e.target.value)} rows={2} maxLength={600} placeholder="Om Umrania, AI PM jobs in Bengaluru, linkedin.com/in/omumrania" className={`${field} resize-none`} />
       )}
       <input aria-label="Seeker's mobile number" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="off" placeholder="+91 98765 43210" className={field} />
       <div className="flex flex-wrap items-center gap-3">

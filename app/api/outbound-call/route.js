@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { REF, callData, connected, getProfile, newCallData, saveFact } from '@/lib/memory';
-import { withJobLines } from '@/lib/agent';
+import { findJobs, readAbout, withJobLines } from '@/lib/agent';
 
 // The Desk's Call step: an operator places a Bolna phone call to a seeker who asked for one (D23: no cold calls).
 // POST {ref?, phone, consent} → the agent calls `phone` with this draft's profile, built from memory (channel phone).
@@ -45,7 +45,8 @@ function deny(req) {
 export async function POST(req) {
   const no = deny(req); if (no) return no;
   const b = await req.json().catch(() => ({}));
-  const linkedin = String(b.linkedin || '').trim(), x = String(b.x || '').trim();
+  const about = b.about ? await readAbout(b.about) : {}; // the operator's note: a description, a LinkedIn link or an X handle
+  const linkedin = String(b.linkedin || about.linkedin || '').trim(), x = String(b.x || about.x || '').trim();
   if (linkedin && !LINKEDIN.test(linkedin)) return Response.json({ error: 'LinkedIn link must look like linkedin.com/in/name' }, { status: 400 });
   if (x && !XHANDLE.test(x)) return Response.json({ error: 'X handle must be up to 15 letters, digits or _' }, { status: 400 });
   const ref = String(b.ref || Date.now()), phone = String(b.phone || '').replace(/[\s-]/g, '');
@@ -62,7 +63,10 @@ export async function POST(req) {
     if (!prof.slots.job1) user_data.opener = `I am calling back about ${prof.slots.role} jobs.`; // known from an earlier call, no post
     user_data.jobs_line = (await withJobLines(prof)) || user_data.jobs_line; // research before the call: what each job looks like
   } else {
-    user_data = newCallData(ref, await whoIs({ phone, linkedin, x: x.replace(/^@/, '') })); // unknown seeker: the agent confirms who it is speaking to first
+    const found = await whoIs({ phone, linkedin, x: x.replace(/^@/, '') });
+    const hint = { ...found, name: about.name || found.name, role: about.role || '', city: about.city || found.city || '' }; // the note wins over the lookup
+    user_data = newCallData(ref, hint);
+    if (hint.role) user_data.jobs_line = (await findJobs(hint.role, hint.city).catch(() => ({}))).say || ''; // ready before the call // unknown seeker: the agent confirms who it is speaking to first
   }
   const body = { agent_id: AGENT, recipient_phone_number: phone, user_data };
   if (process.env.BOLNA_FROM_NUMBER) body.from_phone_number = process.env.BOLNA_FROM_NUMBER;
