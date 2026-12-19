@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Environment variables (set in Vercel, never committed): `GOOGLE_GENERATIVE_AI_API_KEY` (model calls), `LEADOCEAN_API_KEY` (optional enrichment), `ELEVENLABS_API_KEY` and `ELEVENLABS_AGENT_ID` (optional voice), `DATABASE_URL` and `SEEKER_TOOLS_SECRET` (seeker memory).
+Environment variables (set in Vercel, never committed): `GOOGLE_GENERATIVE_AI_API_KEY` (model calls), `LEADOCEAN_API_KEY` (optional enrichment), `ELEVENLABS_API_KEY` (the DM voice note only), `BOLNA_API_KEY` (live calls; `BOLNA_AGENT_ID` optional, defaults to Praxy · Seeker Call v1), `DATABASE_URL` and `SEEKER_TOOLS_SECRET` (seeker memory).
 
 ## Seeker memory (for the call agents)
 
@@ -34,3 +34,8 @@ Both need `Authorization: Bearer $SEEKER_TOOLS_SECRET`; the route stays closed w
 ## Deploys
 
 The Vercel project `praxy-seeker-agent` lives in the Praxy Vercel account (om-1654) and serves https://praxy-seeker-agent.vercel.app. It is connected to this repo: every push to `seeker-desk` builds and goes to production. Other branches get preview deploys.
+
+## Live call widget
+
+`app/call/widget.js` is one reusable component: `<CallWidget refId={draftRef} />`. It runs on `/call` (`?c=` or `?ref=`) and on the Desk home under a finished draft ("Live test"). Pressing Start asks `POST /api/call-session` with the ref only. The route reads seeker memory, builds every call variable on the server (`callData` in `lib/memory.js`), and mints a single-use Bolna web-call session. Nothing is typed or fixed by hand, and the browser can't change what the agent says. It refuses unknown refs (404), opted-out seekers (403) and a fourth call (429). The agent itself is defined in Praxel `Seeker Call Workflow/bolna-agent.json`.
+

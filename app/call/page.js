@@ -1,8 +1,9 @@
 import Call from "./call";
+import { callData, connected, getProfile } from "@/lib/memory";
 
-// The page a seeker opens from the DM. ?c= carries the draft number, their handle, role, city and the 3 roles
-// (public facts from their own post). The call itself starts only when they press the button.
-export const metadata = { title: "Talk to Praxy", description: "A 3-minute call with Praxy's AI assistant about your job search.", robots: { index: false } };
+// The page a seeker opens from the DM. ?c= carries the draft number plus display facts from their own post; the call
+// itself takes only the draft number and reads everything else from seeker memory. It starts only on a button press.
+export const metadata = { title: "Talk to Praxy", description: "A 2-minute call with Praxy's AI assistant about your job search.", robots: { index: false } };
 
 function read(c) {
   try {
@@ -13,6 +14,14 @@ function read(c) {
 }
 
 export default async function Page({ searchParams }) {
-  const { c } = await searchParams;
-  return <Call agentId={process.env.ELEVENLABS_AGENT_ID || ""} ctx={read(c)} />;
+  const { c, ref } = await searchParams;
+  const ctx = read(c);
+  if (!ctx.ref && /^\d{6,16}$/.test(ref || "")) ctx.ref = ref; // /call?ref=<draft> works too
+  // Memory wins over the link: the page needs only the draft number.
+  const prof = ctx.ref && connected() ? await getProfile(ctx.ref).catch(() => null) : null;
+  if (prof?.found) {
+    const d = callData(prof);
+    Object.assign(ctx, { name: d.name === "there" ? "" : d.name, city: prof.slots.city, jobs: [[d.job1, d.org1], [d.job2, d.org2], [d.job3, d.org3]].filter(([t]) => t) });
+  }
+  return <Call ctx={ctx} />;
 }

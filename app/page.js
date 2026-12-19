@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULTS, funnel, getSettings, inr, runLog, seenBox, store, usd } from "@/lib/client";
 import { Header, Pose } from "./nav";
+import CallWidget from "./call/widget";
 
 const STAGES = [
   ["read", "Read", "the post"],
@@ -579,6 +580,12 @@ export default function Page() {
                   <span className="text-xs text-muted">Edit either draft first if you like: the queue keeps your version.</span>
                   {run.cost && <span className="ml-auto rounded-full bg-soft px-3 py-1 text-xs text-muted">This draft cost <b className="text-ink">{inr(run.cost.usd, cfg.usd_inr)}</b> ({usd(run.cost.usd)})</span>}
                 </div>
+                {"link" in run && rec.current?.id && (
+                  <details className="mt-4 rounded-2xl border border-line bg-paper">
+                    <summary className="cursor-pointer px-4 py-3 text-sm font-medium">Live test: call as this seeker <span className="font-normal text-muted">· the agent reads this draft from memory, nothing to fill in</span></summary>
+                    <CallWidget refId={String(rec.current.id)} className="m-3 !shadow-none" />
+                  </details>
+                )}
                 {decided === "approved" && (
                   <div id="ready" className="rise mt-4 scroll-mt-24 overflow-hidden rounded-2xl border border-petrol/30 bg-gradient-to-br from-tint to-paper p-4">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

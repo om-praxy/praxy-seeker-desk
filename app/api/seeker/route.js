@@ -1,4 +1,4 @@
-// Seeker memory for the call agents (ElevenLabs server tools, Bolna api_tools). Not for browsers.
+// Seeker memory for the Bolna call agent (its save_seeker_fact api_tool). Not for browsers.
 // GET  /api/seeker?ref=<draft ref>              → get_seeker_profile
 // POST /api/seeker {ref, key, value, source?}  → save_seeker_fact
 // Both need `Authorization: Bearer <SEEKER_TOOLS_SECRET>`; with no secret set the route stays closed.
