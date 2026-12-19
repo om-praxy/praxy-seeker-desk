@@ -17,6 +17,7 @@ export default function CallStep({ refId, profile, picks }) {
   const [err, setErr] = useState("");
   const [sending, setSending] = useState(false);
   const [follow, setFollow] = useState(null); // the WhatsApp follow-up text, editable before it opens
+  const [tries, setTries] = useState(0); // bumped by "Check again" to restart the follow-up polling
   const key = () => getSettings().operator_key || "";
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function CallStep({ refId, profile, picks }) {
       if (j?.ready) { setFollow(j.text || ""); clearInterval(t); } else if (++n > 15) { setFollow(false); clearInterval(t); }
     }, 4000);
     return () => clearInterval(t);
-  }, [call?.ref, call?.id, call?.status, follow]);
+  }, [call?.ref, call?.id, call?.status, follow, tries]);
 
   const place = async () => {
     setErr(""); setSending(true); setFollow(null);
@@ -79,7 +80,7 @@ export default function CallStep({ refId, profile, picks }) {
                 onClick={() => fetch("/api/outbound-call", { method: "PUT", headers: { "content-type": "application/json", "x-operator-key": key() }, body: JSON.stringify({ ref: call.ref }) }).catch(() => {})}
                 className="btn-primary justify-self-start rounded-full px-5 py-2.5 font-medium text-white">Open in WhatsApp</a>
             </div>
-          : follow === false ? <p className="text-sm text-muted">The call notes have not arrived yet. Reload in a minute.</p>
+          : follow === false ? <p className="text-sm text-muted">The call notes have not arrived yet. <button onClick={() => { setFollow(null); setTries((n) => n + 1); }} className="font-medium text-petrol underline">Check again</button></p>
           : <p className="text-sm text-muted">They asked not to be contacted. No follow-up.</p>)}
       {err && <p className="text-sm text-warn">{err}{/operator key/i.test(err) && <> · <a href="/settings" className="font-medium text-petrol">Settings</a></>}</p>}
     </div>
