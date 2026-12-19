@@ -19,7 +19,7 @@ export async function POST(req) {
   const saved = [];
   if (x.transcript?.trim()) {
     const f = await callFacts(x.transcript);
-    for (const [k, v] of Object.entries(f)) if (v && !checkFact(k, v)) { await saveFact(ref, k, v, 'bolna'); saved.push(k); }
+    for (const [k, v] of Object.entries(f)) if (v && v !== 'unknown' && !(k === 'suppressed' && v === 'no') && !checkFact(k, v)) { await saveFact(ref, k, v, 'bolna'); saved.push(k); }
   } else await saveFact(ref, 'outcome', 'dropped', 'bolna');
   if (x.conversation_duration) await saveFact(ref, 'call_secs', String(Math.round(x.conversation_duration)), 'bolna');
   await saveFact(ref, 'call_done', x.id, 'bolna');
