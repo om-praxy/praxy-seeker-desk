@@ -4,8 +4,8 @@ import { withJobLines } from '@/lib/agent';
 
 // The Desk's Call step: an operator places a Bolna phone call to a seeker who asked for one (D23: no cold calls).
 // POST {ref?, phone, consent} → the agent calls `phone` with this draft's profile, built from memory (channel phone).
-// No saved profile (or no ref): a LeadOcean reverse lookup must find the person, or the call is refused (404);
-// when it finds them, the agent confirms who it is speaking to before anything else.
+// No saved profile (or no ref): a LeadOcean reverse lookup may give a name to confirm; with no match the agent asks
+// for the name. Either way it confirms who it is speaking to, then the role and city, before any search (Om, 19 Dec).
 // GET ?id=<execution_id>     → the call's live status.
 // Operator-only: needs the x-operator-key header. The number goes to Bolna only; it is never stored or logged here.
 export const dynamic = 'force-dynamic';
@@ -49,9 +49,7 @@ export async function POST(req) {
     if (!prof.slots.job1) user_data.opener = `I am calling back about ${prof.slots.role} jobs.`; // known from an earlier call, no post
     user_data.jobs_line = (await withJobLines(prof)) || user_data.jobs_line; // research before the call: what each job looks like
   } else {
-    const hint = await whoIs(phone); // unknown seeker: call only if the number matches a real person, and confirm it is them
-    if (!hint.name) return Response.json({ error: 'We know nothing about this seeker: no saved profile and no match for this number, so the call was not placed' }, { status: 404 });
-    user_data = newCallData(ref, hint);
+    user_data = newCallData(ref, await whoIs(phone)); // unknown seeker: the agent confirms who it is speaking to first
   }
   const body = { agent_id: AGENT, recipient_phone_number: phone, user_data };
   if (process.env.BOLNA_FROM_NUMBER) body.from_phone_number = process.env.BOLNA_FROM_NUMBER;

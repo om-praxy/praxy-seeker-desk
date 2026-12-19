@@ -44,7 +44,7 @@ export default function CallStep({ refId, profile, picks }) {
       {!profile ? (
         <div className="min-w-0 rounded-2xl border border-line bg-soft/60 p-4 text-left text-sm">
           <p className="font-semibold">Call a number with no draft</p>
-          <p className="mt-1.5 text-muted">Praxy looks the number up first. If it finds no one, the call is not placed. If it finds someone, the agent checks it is them, then asks for the role and city and finds three jobs live.</p>
+          <p className="mt-1.5 text-muted">Praxy looks the number up first. The agent checks who it is speaking to, or asks their name, then asks for the role and city and finds three jobs live.</p>
         </div>
       ) : (
       <div className="min-w-0 rounded-2xl border border-line bg-soft/60 p-4 text-sm">
