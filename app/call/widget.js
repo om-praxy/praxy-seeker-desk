@@ -1,5 +1,7 @@
 "use client";
 
+import { Pose } from "../nav";
+
 import { useEffect, useRef, useState } from "react";
 
 // A live call with the Praxy seeker agent (Bolna). Give it a draft ref and nothing else: /api/call-session builds
@@ -50,7 +52,6 @@ export default function CallWidget({ refId, name, className = "" }) {
 
   const live = state === "active";
   const busy = state === "connecting" || state === "ringing";
-  const pose = live ? (speaking ? "present-left" : "thinking") : state === "ended" ? "thumbs-up" : state === "error" ? "peek" : "wave-hello";
   const r = 44, C = 2 * Math.PI * r;
 
   return (
@@ -60,11 +61,11 @@ export default function CallWidget({ refId, name, className = "" }) {
           <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-soft, #eef2fb)" strokeWidth="4" />
           {live && <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-petrol, #1d4fd8)" strokeWidth="4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - left / LIMIT)} style={{ transition: "stroke-dashoffset .5s linear" }} />}
         </svg>
-        <img src={`/brand/poses/${pose}.webp`} alt="" className={`h-32 w-auto ${live && speaking ? "bob" : ""}`} />
+        <Pose name="voice" className={`h-28 ${live && speaking ? "bob" : ""}`} />
       </div>
       <h2 className="mt-3 text-2xl font-semibold tracking-tight">{name ? `Hi ${name}.` : "Hi there."} Talk it through with Praxy</h2>
       <p className="mt-2 text-sm text-muted" aria-live="polite">
-        {state === "idle" && "A 2-minute call with Praxy's AI assistant: your three jobs, your resume and interview practice. It starts only when you press the button."}
+        {state === "idle" && "Two minutes: your three jobs, your resume, interview practice."}
         {busy && "Connecting… allow the microphone if your browser asks."}
         {live && `${speaking ? "Praxy is speaking" : "Listening"} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left`}
         {state === "ended" && "Call ended. Thank you for talking it through."}

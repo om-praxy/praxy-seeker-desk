@@ -180,7 +180,7 @@ function Visual({ s }) {
           <p className="font-mono text-[11px] uppercase tracking-widest text-petrol">A post like the ones we see</p>
           <p className="mt-1.5">“Final-year B.Tech, 3 React projects, 200 applications, zero calls. Any leads in Hyderabad?”</p>
         </div>
-        <img src="/brand/praxy-standing-blue.png" alt="Praxy mascot" width={160} height={320} className="bob h-64 w-auto shrink-0" />
+        <Pose name="voice" className="bob h-40 shrink-0" />
       </div>
     );
   if (s.visual === "mcp")

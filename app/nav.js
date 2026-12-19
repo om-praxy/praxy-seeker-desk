@@ -4,9 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// Praxy in a pose that fits the moment. Decorative, so empty alt; 360px WebP, lazy.
+// The mark for a moment in the flow: a line icon in a tinted circle, or a live voice wave. Decorative. Names kept from
+// the old mascot poses so every caller works unchanged.
+const ICON = {
+  peek: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>,
+  laptop: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>,
+  "wave-hello": <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />,
+  "present-left": <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+  "thumbs-up": <path d="M20 6 9 17l-5-5" />,
+  celebrate: <><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6" /></>,
+  waiting: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+};
 export const Pose = ({ name, className = "" }) => (
-  <img src={`/brand/poses/${name}.webp`} alt="" loading="lazy" decoding="async" draggable={false} className={`pointer-events-none select-none ${className}`} />
+  <span aria-hidden className={`pointer-events-none inline-grid aspect-square select-none place-items-center rounded-full bg-tint text-petrol ${className}`}>
+    <svg viewBox="0 0 24 24" className="h-1/2 w-1/2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {ICON[name] || <g className="eq">{[4, 8, 12, 16, 20].map((x) => <line key={x} x1={x} x2={x} y1="7" y2="17" />)}</g>}
+    </svg>
+  </span>
 );
 
 const LINKS = [["/", "Desk"], ["/connectors", "Connectors"], ["/in-your-ai", "In your AI"], ["/pricing", "Pricing"], ["/settings", "Settings"]];

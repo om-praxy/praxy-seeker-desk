@@ -40,7 +40,7 @@ function Funnel({ stages, via }) {
   return (
     <figure className="relative min-w-0" aria-label={`Funnel: ${stages.map(([l, v]) => `${l} ${v}`).join(", ")}`}>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-xs text-muted">
-        <span className="font-medium uppercase tracking-[0.1em] text-petrol">Funnel · post to sign-up</span>
+        <span className="font-medium uppercase tracking-[0.1em] text-petrol">Funnel</span>
         <span>{via.map(([k, v]) => `${v} ${k === "url" ? "URL" : k}`).join(" · ")}</span>
       </div>
       <svg viewBox={`0 0 ${W} ${n * (H + G)}`} className="w-full overflow-visible">
@@ -66,7 +66,7 @@ function Funnel({ stages, via }) {
         <span className="flex items-center gap-3"><span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-petrol" />agent</span><span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-ok" />person</span><span>% of step above</span></span>
         <b className="whitespace-nowrap text-sm text-ink">{first ? ((last / first) * 100).toFixed(first < 20 ? 0 : 1) : 0}% post → sign-up</b>
       </figcaption>
-      <img src="/brand/praxy-standing-blue.png" alt="" className="pointer-events-none absolute bottom-9 left-1 hidden w-16 drop-shadow-[0_12px_16px_rgb(11_42_111/0.18)] sm:block" />
+      <span className="absolute bottom-9 left-1 hidden sm:block"><Pose name="voice" className="h-14" /></span>
     </figure>
   );
 }
@@ -86,16 +86,33 @@ function Card({ n, title, right, children, className = "", id }) {
   );
 }
 
-// The use case end to end: each step, who does it, and the funnel stage it moves.
+// The use case end to end: each step and who does it.
 const HOW = [
-  ["peek", "Spot", "A public “looking for work” post on HN, Bluesky, X or Instagram, or one you paste.", "Triggers"],
-  ["thinking", "Read", "Role, level, city and urgency, checked against your ICP.", "Job seekers · In ICP"],
-  ["laptop", "Match", "Three live Praxy jobs that fit, from one jobs API call.", "Drafted"],
-  ["wave-hello", "Call", "Praxy calls the seeker who asked, with their profile and three jobs. Two minutes, Indian English.", "Called"],
-  ["present-left", "Write", "A public reply that helps without pitching, and a DM for when they answer.", "Drafted"],
-  ["thumbs-up", "Approve & post", "You approve, copy and post. Nothing is ever sent for you.", "Approved · Posted"],
-  ["celebrate", "Sign up", "Replies are read for you; a tracked link ties each sign-up to its post.", "Replied · Signed up"],
+  ["peek", "Spot", "Live posts from HN, Bluesky, X, or paste one."],
+  ["thinking", "Read", "Role, city, level. Checked against your ICP."],
+  ["laptop", "Match", "Three live jobs, one API call."],
+  ["wave-hello", "Call", "Two minutes on Bolna: jobs, resume, interview prep."],
+  ["present-left", "Write", "A no-pitch reply and a DM."],
+  ["thumbs-up", "Approve", "You approve. Nothing posts itself."],
+  ["celebrate", "Sign up", "A tracked link ties each sign-up to its post."],
 ];
+
+// The Voice AI Mixer theme: callers who interrupt, change their mind or say something unexpected. What the call does.
+const MESSY = [
+  ["Interrupts", "Stops and listens."],
+  ["Changes their mind", "Reads it back, searches live."],
+  ["“I don't know”", "Explains, asks once more."],
+  ["Wrong person", "Checks the name first."],
+  ["Says stop", "Never calls again."],
+];
+const Messy = () => (
+  <section aria-labelledby="messy" className="pb-4">
+    <h2 id="messy" className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-petrol">Built for messy callers</h2>
+    <ul className="grid gap-2 sm:grid-cols-5">{MESSY.map(([t, d]) => (
+      <li key={t} className="rounded-2xl border border-line bg-paper p-3 shadow-float"><b className="text-sm font-semibold">{t}</b><p className="mt-0.5 text-xs leading-snug text-muted">{d}</p></li>
+    ))}</ul>
+  </section>
+);
 
 const LOADING = { read: "Reading the post", understand: "Working out role, level and city", enrich: "Looking them up", score: "Checking your ICP and pulling live jobs", match: "Picking three that fit", write: "Writing the reply and the DM" };
 const Dots = () => <span aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="blink" style={{ animationDelay: `${i * 0.2}s` }}>.</span>)}</span>;
@@ -116,8 +133,8 @@ function HowItWorks({ active, live, secRef }) {
   return (
     <section ref={secRef} aria-labelledby="how" className="py-4">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="how" className="text-xs font-medium uppercase tracking-[0.12em] text-petrol">How it works · post to sign-up</h2>
-        <span className="flex items-center gap-1.5 text-xs text-muted">{live && <span className="blink h-1.5 w-1.5 rounded-full bg-ok" />}{live ? "Following this run" : <span className="hidden sm:inline">Agent does 1–4 · you do 5 · tracking does 6</span>}</span>
+        <h2 id="how" className="text-xs font-medium uppercase tracking-[0.12em] text-petrol">The flow</h2>
+        <span className="flex items-center gap-1.5 text-xs text-muted">{live && <span className="blink h-1.5 w-1.5 rounded-full bg-ok" />}{live && "Following this run"}</span>
       </div>
       <div ref={track} className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
         <ol className="relative grid min-w-[62rem] grid-cols-7 gap-2 rounded-[var(--radius-card)] border border-line bg-paper px-3 py-4 shadow-float">
@@ -125,18 +142,17 @@ function HowItWorks({ active, live, secRef }) {
             <div className="h-full origin-left rounded-full bg-petrol transition-transform duration-700" style={{ transform: `scaleX(${active / (HOW.length - 1)})` }} />
             <span className="travel absolute inset-0"><i className="absolute -top-[3px] left-0 h-2 w-2 rounded-full bg-sky shadow-[0_0_8px_var(--color-sky)]" /></span>
           </div>
-          {HOW.map(([pose, title, line, stage], i) => {
+          {HOW.map(([pose, title, line], i) => {
             const on = i === active, past = i < active;
             return (
               <li key={title} className="relative z-10 flex min-w-0 flex-col items-center px-1 text-center">
-                <div className={`relative flex h-[4.5rem] w-[4.5rem] items-start justify-center overflow-hidden rounded-full border-2 pt-1.5 transition duration-500 ${on ? "scale-110 border-petrol bg-tint shadow-[0_0_0_6px_rgb(29_79_216/0.12)]" : past ? "border-ok/40 bg-ok-soft" : "border-line bg-soft"}`}>
-                  <Pose name={pose} className={`h-[6.5rem] w-auto max-w-none ${on ? "bob" : ""}`} />
+                <div className={`relative flex h-[4.5rem] w-[4.5rem] items-start justify-center overflow-hidden rounded-full border-2 transition duration-500 ${on ? "scale-110 border-petrol bg-tint shadow-[0_0_0_6px_rgb(29_79_216/0.12)]" : past ? "border-ok/40 bg-ok-soft" : "border-line bg-soft"}`}>
+                  <Pose name={pose} className={`h-full w-full ${on ? "bob" : ""}`} />
                 </div>
                 {on && <span aria-hidden className="ping absolute top-0 h-[4.5rem] w-[4.5rem] rounded-full border-2 border-petrol" />}
                 <span className={`mt-2.5 text-[11px] font-semibold ${WHO[i] === "You" ? "text-ok" : "text-petrol"}`}>{i + 1} · {WHO[i]}</span>
                 <b className={`text-sm font-semibold transition-colors ${on ? "text-petrol" : ""}`}>{title}</b>
                 <p className="mt-0.5 line-clamp-3 text-xs leading-snug text-muted" title={line}>{line}</p>
-                <span className={`mt-2 rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors ${on ? "bg-petrol text-white" : "bg-soft text-muted"}`}>{stage}</span>
               </li>
             );
           })}
@@ -361,11 +377,11 @@ export default function Page() {
       <main className="relative mx-auto max-w-[1180px] px-4">
         <section className="grid items-center gap-6 pb-4 pt-6 sm:gap-8 sm:pt-8 lg:grid-cols-[1fr_460px]">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.12em] text-petrol sm:text-sm">GTM agent for job seekers</p>
+            <p className="text-xs font-medium uppercase tracking-[0.12em] text-petrol sm:text-sm">Voice-first job agent · on Bolna</p>
             <h1 className="mt-3 max-w-3xl text-[clamp(28px,4vw,46px)] font-semibold leading-[1.08] tracking-[-0.03em]">
-              A public job-hunt post in. A helpful reply out <span className="accent-text">in 20 seconds</span>.
+              A job-hunt post in. <span className="accent-text">A two-minute call</span> out.
             </h1>
-            <p className="mt-3 max-w-xl text-base text-muted sm:text-[17px]">Live Praxy jobs that fit, a no-pitch reply and a DM. You approve. By hand: 12 minutes a post.</p>
+            <p className="mt-3 max-w-xl text-base text-muted sm:text-[17px]">Reads the post, finds three live jobs, calls, drafts the reply. You approve.</p>
             <div className="mt-5 grid gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <button onClick={() => { setTab("feed"); if (feed.state === "idle") loadFeed(); into("trigger"); }} className="btn-primary rounded-full px-5 py-3 font-medium text-white shadow-float active:scale-[.98] sm:py-2.5">Run it on a live post ↓</button>
               <button onClick={() => { setTab("paste"); into("trigger"); }} className="rounded-full border border-line bg-paper/80 px-5 py-3 font-medium hover:border-petrol sm:py-2.5">Paste your own</button>
@@ -376,13 +392,14 @@ export default function Page() {
             {waiting > 0 && (
               <button onClick={() => { setTab("feed"); if (feed.state === "idle") loadFeed(); into("trigger"); }} className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-petrol/30 bg-tint/40 px-3 py-2 text-left text-xs text-muted transition hover:border-petrol">
                 <span className="blink h-1.5 w-1.5 shrink-0 rounded-full bg-sky" />
-                <span><b className="font-semibold text-ink">{waiting} seeker posts spotted</b> in the live feed, not read yet. Run them to grow the top of the funnel →</span>
+                <span><b className="font-semibold text-ink">{waiting} new posts</b> in the live feed →</span>
               </button>
             )}
           </div>
         </section>
 
         <HowItWorks active={howStep} live={liveStep !== null} secRef={howRef} />
+        <Messy />
 
         <div className="grid gap-4 py-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
           <Card n="1" title="Trigger" id="trigger" className="scroll-mt-24">
@@ -496,7 +513,7 @@ export default function Page() {
             {!run && !error && (
               <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
                 <Pose name="wave-hello" className="h-32 w-auto" />
-                <p className="max-w-sm text-sm text-muted"><b className="text-ink">Give it a real post.</b> Paste one, drop a URL, or pick a live post from the feed. Nothing is ever sent: every draft waits for you.</p>
+                <p className="max-w-sm text-sm text-muted"><b className="text-ink">Give it a real post.</b> Paste one, drop a URL or pick from the feed.</p>
               </div>
             )}
             {error && <div className="mb-3 flex items-center gap-3 rounded-xl border border-danger/20 bg-[#fff1ee] p-3 text-sm text-danger"><Pose name="peek" className="h-16 w-auto shrink-0" /><p className="min-w-0">{error}</p></div>}
@@ -610,7 +627,7 @@ export default function Page() {
                         <button onClick={() => copy(dm)} className="mt-auto self-start rounded-lg bg-soft px-2.5 py-1 font-medium hover:bg-tint">Copy DM with sign-up link</button>
                       </li>
                     </ol>
-                    <p className="mt-2 text-xs text-muted">Nothing was posted or sent. It's in the queue below; mark it posted, replied and signed up there to move the funnel.</p>
+                    <p className="mt-2 text-xs text-muted">Nothing was sent. It's in the queue below.</p>
                   </div>
                 )}
               </div>
@@ -631,7 +648,7 @@ export default function Page() {
             <table className="w-full border-collapse text-sm max-sm:block">
               <thead className="max-sm:hidden"><tr className="text-left text-xs text-muted">{["When", "Seeker", "Fit", "Best match", "Status", "Owner", ""].map((h) => <th key={h} className="border-b border-line px-2 py-2 font-medium">{h}</th>)}</tr></thead>
               <tbody className="max-sm:block">
-                {!queue.length && <tr className="max-sm:block"><td colSpan={7} className="px-2 py-6 text-muted max-sm:block"><div className="flex items-center gap-4"><Pose name="waiting" className="h-20 w-auto shrink-0" /><p>Nothing approved yet. Approved and rejected drafts land here with status, owner and time.</p></div></td></tr>}
+                {!queue.length && <tr className="max-sm:block"><td colSpan={7} className="px-2 py-6 text-muted max-sm:block"><div className="flex items-center gap-4"><Pose name="waiting" className="h-20 w-auto shrink-0" /><p>Nothing approved yet.</p></div></td></tr>}
                 {queue.map((x) => (
                   <tr key={x.id} className="align-top max-sm:mb-3 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1.5 max-sm:rounded-2xl max-sm:border max-sm:border-line max-sm:p-3">
                     <td className="border-b border-line px-2 py-2.5 tabular-nums">{new Date(x.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</td>
@@ -658,7 +675,7 @@ export default function Page() {
         </Card>
 
         <footer className="mb-8 rounded-[var(--radius-card)] border border-white/80 bg-[rgb(250_252_255/0.72)] px-5 py-4 text-xs leading-relaxed text-muted backdrop-blur-xl">
-          Drafts only: the agent never posts or sends. Jobs are live on praxy.me. Replies never pitch; the DM goes only after they answer. Built at Airtribe Ship Room, 12 Dec 2026.
+          Drafts only: nothing posts itself. Voice by Bolna.
         </footer>
       </main>
 
