@@ -6,7 +6,7 @@ import { REF, callData, connected, getProfile, saveFact } from '@/lib/memory';
 // GET ?id=<execution_id>     → the call's live status.
 // Operator-only: needs the x-operator-key header. The number goes to Bolna only; it is never stored or logged here.
 export const dynamic = 'force-dynamic';
-const AGENT = process.env.BOLNA_AGENT_ID || '43144e4a-d306-4340-aeba-0f28309fd809'; // Praxy · Seeker Call v1
+const AGENT = process.env.BOLNA_AGENT_ID || '98fa84f9-b580-485a-a187-08b2bebdd808'; // Praxy · Seeker Call v2 (realtime); v1 graph agent 43144e4a-d306-4340-aeba-0f28309fd809 is the fallback
 const API = 'https://api.bolna.ai';
 const MAX_CALLS = 3;
 const PHONE = /^\+91[6-9]\d{9}$/; // shortcut: Indian mobiles only, widen when calls go outside India

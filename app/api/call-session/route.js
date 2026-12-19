@@ -4,7 +4,7 @@ import { REF, callData, connected, getProfile, saveFact } from '@/lib/memory';
 // Only the ref is read from the browser. Every call variable comes from seeker memory on the server, then this
 // route mints a short-lived, single-use Bolna web-call session with the server-side key.
 export const dynamic = 'force-dynamic';
-const AGENT = process.env.BOLNA_AGENT_ID || '43144e4a-d306-4340-aeba-0f28309fd809'; // Praxy · Seeker Call v1
+const AGENT = process.env.BOLNA_AGENT_ID || '98fa84f9-b580-485a-a187-08b2bebdd808'; // Praxy · Seeker Call v2 (realtime)
 const MAX_CALLS = 3; // per seeker, so a leaked link can't run up spend
 
 export async function POST(req) {
