@@ -11,6 +11,7 @@ A GTM agent for [Praxy](https://praxy.me). A public job-seeker post goes in; out
 - `app/mcp/` the MCP server (`/mcp`, stateless Streamable HTTP, four tools)
 - `lib/agent.js` the agent steps · `lib/voice.js` voice, guard rails and message rules · `lib/client.js` queue and funnel
 - `scripts/voice-agent.mjs` creates or updates the voice-call agent
+- `lib/memory.js` + `app/api/seeker/` seeker memory for the call agents (below)
 
 ## Run locally
 
@@ -19,7 +20,16 @@ npm install
 npm run dev
 ```
 
-Environment variables (set in Vercel, never committed): `GOOGLE_GENERATIVE_AI_API_KEY` (model calls), `LEADOCEAN_API_KEY` (optional enrichment), `ELEVENLABS_API_KEY` and `ELEVENLABS_AGENT_ID` (optional voice).
+Environment variables (set in Vercel, never committed): `GOOGLE_GENERATIVE_AI_API_KEY` (model calls), `LEADOCEAN_API_KEY` (optional enrichment), `ELEVENLABS_API_KEY` and `ELEVENLABS_AGENT_ID` (optional voice), `DATABASE_URL` and `SEEKER_TOOLS_SECRET` (seeker memory).
+
+## Seeker memory (for the call agents)
+
+Each draft writes what the Desk learned about the seeker (profile, fit, 3 jobs) to Postgres under the draft's `ref`. During a call, the voice agents read and add to it:
+
+- `GET /api/seeker?ref=<ref>` (`get_seeker_profile`): profile, jobs, latest facts, parked questions, call count, and the call script's slots already filled.
+- `POST /api/seeker {ref, key, value}` (`save_seeker_fact`): one fact the seeker said, with a timestamp. Keys are limited to the call script's list. Phone numbers, ID numbers and email addresses are refused.
+
+Both need `Authorization: Bearer $SEEKER_TOOLS_SECRET`; the route stays closed without it. The tables are created on first use, in the Neon project `praxy-outbound-qualifier` (shared with the Outbound Qualifier project). The call script is in Praxel `Seeker Call Workflow/Call Script.md`. To check end to end: `node --env-file=.env.local scripts/memory-check.mjs <base URL>`.
 
 ## Deploys
 
