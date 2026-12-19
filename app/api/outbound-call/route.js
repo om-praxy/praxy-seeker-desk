@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { REF, callData, connected, getProfile, saveFact } from '@/lib/memory';
+import { withJobLines } from '@/lib/agent';
 
 // The Desk's Call step: an operator places a Bolna phone call to a seeker who asked for one (D23: no cold calls).
 // POST {ref, phone, consent} → the agent calls `phone` with this draft's profile, built from memory (channel phone).
@@ -30,7 +31,9 @@ export async function POST(req) {
   if (!prof.found || !prof.slots?.job1) return Response.json({ error: 'This draft has no saved profile with jobs yet' }, { status: 404 });
   if (prof.suppressed) return Response.json({ error: 'This seeker asked not to be contacted' }, { status: 403 });
   if (prof.calls >= MAX_CALLS) return Response.json({ error: 'This seeker already had 3 calls' }, { status: 429 });
-  const body = { agent_id: AGENT, recipient_phone_number: phone, user_data: callData(prof, 'phone') };
+  const user_data = callData(prof, 'phone');
+  user_data.jobs_line = (await withJobLines(prof)) || user_data.jobs_line; // research before the call: what each job looks like
+  const body = { agent_id: AGENT, recipient_phone_number: phone, user_data };
   if (process.env.BOLNA_FROM_NUMBER) body.from_phone_number = process.env.BOLNA_FROM_NUMBER;
   const r = await fetch(`${API}/call`, { method: 'POST', headers: { Authorization: `Bearer ${process.env.BOLNA_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
