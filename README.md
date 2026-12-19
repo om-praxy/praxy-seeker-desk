@@ -63,3 +63,7 @@ Card 3 on the Desk places a Bolna phone call. With a draft, it uses that seeker'
 On the call, the realtime agent (Gemini Live, `en-IN`) reads three jobs, asks to tailor the resume for the one they pick, and offers a mock interview. If they change role or city, it reads it back and calls `find_jobs` (`/api/seeker-jobs`) live. It handles interruptions, "I don't know", a wrong person and echo on the line.
 
 When the call ends, `/api/call-webhook` saves the facts, and the Call card shows a WhatsApp message written from them: the jobs with tracked links, then the resume, interview and auto-apply asks, in the order they agreed to. Edit it, then "Open in WhatsApp" opens `wa.me` with it ready. Nothing is sent by itself.
+
+## License
+
+[MIT](LICENSE)
