@@ -33,7 +33,7 @@ const SAMPLES = [
 ];
 const into = (id) => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
 
-function Funnel({ stages, via }) {
+function Funnel({ stages }) {
   const W = 460, H = 36, G = 5, n = stages.length, tip = 0.3;
   const w = (i) => W * (1 - ((1 - tip) * i) / n);
   const first = stages[0][1], last = stages[n - 1][1];
@@ -41,7 +41,6 @@ function Funnel({ stages, via }) {
     <figure className="relative min-w-0" aria-label={`Funnel: ${stages.map(([l, v]) => `${l} ${v}`).join(", ")}`}>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-xs text-muted">
         <span className="font-medium uppercase tracking-[0.1em] text-petrol">Funnel</span>
-        <span>{via.map(([k, v]) => `${v} ${k === "url" ? "URL" : k}`).join(" · ")}</span>
       </div>
       <svg viewBox={`0 0 ${W} ${n * (H + G)}`} className="w-full overflow-visible">
         <defs>
@@ -88,21 +87,22 @@ function Card({ n, title, right, children, className = "", id }) {
 
 // The use case end to end: each step and who does it.
 const HOW = [
-  ["peek", "Spot", "Live posts from HN, Bluesky, X, or paste one."],
-  ["thinking", "Read", "Role, city, level. Checked against your ICP."],
-  ["laptop", "Match", "Three live jobs, one API call."],
-  ["wave-hello", "Call", "Two minutes on Bolna: jobs, resume, interview prep."],
-  ["present-left", "Write", "A no-pitch reply and a DM."],
-  ["thumbs-up", "Approve", "You approve. Nothing posts itself."],
-  ["celebrate", "Sign up", "A tracked link ties each sign-up to its post."],
+  ["peek", "Spot", "Live posts, or paste one."],
+  ["thinking", "Read", "Role, city, fit."],
+  ["laptop", "Match", "Three live jobs."],
+  ["present-left", "Write", "A no-pitch reply and DM."],
+  ["wave-hello", "Call", "Two minutes on Bolna."],
+  ["thumbs-up", "Approve", "Nothing posts itself."],
+  ["celebrate", "Sign up", "Tracked to its post."],
 ];
 
 // The Voice AI Mixer theme: callers who interrupt, change their mind or say something unexpected. What the call does.
 const MESSY = [
-  ["Interrupts", "Stops and listens."],
-  ["Changes their mind", "Reads it back, searches live."],
-  ["“I don't know”", "Explains, asks once more."],
+  ["Interrupts", "Stops, listens."],
+  ["Changes their mind", "Searches again live."],
+  ["“I don't know”", "Explains, asks again."],
   ["Wrong person", "Checks the name first."],
+  ["Echo on the line", "Ignores its own voice."],
   ["Says stop", "Never calls again."],
 ];
 const Messy = () => (
@@ -124,7 +124,7 @@ const Progress = ({ n }) => (
 
 // One row: seven steps on a track. The active step glows; during a run it follows the agent.
 function HowItWorks({ active, live, secRef }) {
-  const WHO = ["Agent", "Agent", "Agent", "You", "Agent", "You", "Tracking"];
+  const WHO = ["Agent", "Agent", "Agent", "Agent", "You", "You", "Tracking"];
   const track = useRef(null);
   useEffect(() => { // on narrow screens, keep the live step in view (sideways only, inside the row)
     const el = track.current, li = el?.querySelectorAll("li")[active];
@@ -351,12 +351,11 @@ export default function Page() {
   const scored = runs.filter((r) => r.score != null);
   const done = new Set(runs.filter((r) => r.via === "feed" || r.via === "url").map((r) => r.url).filter(Boolean));
   const { stages: FUNNEL, trig, waiting } = funnel(runs, queue, seen);
-  const via = [["paste", trig.filter((r) => (r.via || "paste") === "paste").length], ["url", trig.filter((r) => r.via === "url").length], ["feed", trig.filter((r) => r.via === "feed").length], ["MCP", trig.filter((r) => r.via === "mcp").length]].filter(([k, v]) => v || k !== "MCP");
   const tier = run?.fit ? TIER[run.fit.tier] : null;
 
   const cur = STAGES.find(([k]) => stages[k]?.status === "run")?.[0];
   const doneN = STAGES.filter(([k]) => ["done", "skip"].includes(stages[k]?.status)).length;
-  const liveStep = busy ? (cur === "write" ? 4 : cur === "score" || cur === "match" ? 2 : cur ? 1 : 0) : stages.write?.status === "done" ? 3 : null; // after a run, Call is next
+  const liveStep = busy ? (cur === "write" ? 3 : cur === "score" || cur === "match" ? 2 : cur ? 1 : 0) : stages.write?.status === "done" ? 4 : null; // after a run, Call is next
   const howStep = liveStep ?? tick % HOW.length;
 
   return (
@@ -381,14 +380,14 @@ export default function Page() {
             <h1 className="mt-3 max-w-3xl text-[clamp(28px,4vw,46px)] font-semibold leading-[1.08] tracking-[-0.03em]">
               A job-hunt post in. <span className="accent-text">A two-minute call</span> out.
             </h1>
-            <p className="mt-3 max-w-xl text-base text-muted sm:text-[17px]">Reads the post, finds three live jobs, calls, drafts the reply. You approve.</p>
+            <p className="mt-3 max-w-xl text-base text-muted sm:text-[17px]">Reads the post, finds three jobs, drafts a reply, calls. You approve.</p>
             <div className="mt-5 grid gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <button onClick={() => { setTab("feed"); if (feed.state === "idle") loadFeed(); into("trigger"); }} className="btn-primary rounded-full px-5 py-3 font-medium text-white shadow-float active:scale-[.98] sm:py-2.5">Run it on a live post ↓</button>
               <button onClick={() => { setTab("paste"); into("trigger"); }} className="rounded-full border border-line bg-paper/80 px-5 py-3 font-medium hover:border-petrol sm:py-2.5">Paste your own</button>
             </div>
           </div>
           <div className="min-w-0">
-            <Funnel stages={FUNNEL} via={via} />
+            <Funnel stages={FUNNEL} />
             {waiting > 0 && (
               <button onClick={() => { setTab("feed"); if (feed.state === "idle") loadFeed(); into("trigger"); }} className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-petrol/30 bg-tint/40 px-3 py-2 text-left text-xs text-muted transition hover:border-petrol">
                 <span className="blink h-1.5 w-1.5 shrink-0 rounded-full bg-sky" />
@@ -416,7 +415,6 @@ export default function Page() {
             )}
             {tab === "paste" && (
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="text-muted">Try one:</span>
                 {SAMPLES.map(([l, t]) => (
                   <button key={l} disabled={busy} onClick={() => { setPost(t); go({ post: t, via: "paste" }); }} className="rounded-full border border-line bg-paper px-2.5 py-1 font-medium transition hover:border-petrol hover:text-petrol disabled:opacity-50">{l}</button>
                 ))}
@@ -486,7 +484,7 @@ export default function Page() {
                   <li key={k} className={`relative min-w-0 overflow-hidden rounded-xl border p-2.5 transition ${s.status === "run" ? "scan border-petrol/50 bg-paper" : s.status === "done" ? "border-ok/30 bg-gradient-to-b from-paper to-ok-soft" : s.status === "skip" ? "border-line opacity-60" : "border-line bg-paper"}`}>
                     <div className="flex justify-between font-mono text-[11px] text-muted"><span>0{i + 1}</span><span>{s.secs ? s.secs + "s" : ""}</span></div>
                     <div className="text-sm font-semibold">{t}{s.status === "done" && <span className="text-ok"> ✓</span>}</div>
-                    <div className="truncate text-xs text-muted" title={s.note || d}>{s.note || d}</div>
+                    <div className="truncate text-xs text-muted" title={s.note || d}>{s.note || "\u00a0"}</div>
                   </li>
                 );
               })}
@@ -513,7 +511,7 @@ export default function Page() {
             {!run && !error && (
               <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
                 <Pose name="wave-hello" className="h-32 w-auto" />
-                <p className="max-w-sm text-sm text-muted"><b className="text-ink">Give it a real post.</b> Paste one, drop a URL or pick from the feed.</p>
+                <p className="max-w-sm text-sm text-muted">Paste a post to start.</p>
               </div>
             )}
             {error && <div className="mb-3 flex items-center gap-3 rounded-xl border border-danger/20 bg-[#fff1ee] p-3 text-sm text-danger"><Pose name="peek" className="h-16 w-auto shrink-0" /><p className="min-w-0">{error}</p></div>}
