@@ -14,14 +14,24 @@ const API = 'https://api.bolna.ai';
 const MAX_CALLS = 3;
 const PHONE = /^\+91[6-9]\d{9}$/; // shortcut: Indian mobiles only, widen when calls go outside India
 
-// LeadOcean reverse phone lookup (1 record each). Only a hint for the agent to confirm on the call; never saved.
-async function whoIs(phone) {
-  const key = process.env.LEADOCEAN_API_KEY; if (!key) return {};
-  try {
-    const r = await fetch('https://api.leadocean.io/v2/people/reverse', { method: 'POST', headers: { 'x-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }), signal: AbortSignal.timeout(5000) });
-    const d = r.ok ? (await r.json()).data || {} : {};
-    return { name: d.full_name || '', title: d.job_title || '' };
-  } catch { return {}; }
+const LINKEDIN = /^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]{2,100}\/?$/i, XHANDLE = /^@?(\w{1,15})$/;
+const get = (url, opts) => fetch(url, { ...opts, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const lo = (path, body) => process.env.LEADOCEAN_API_KEY ? get(`https://api.leadocean.io${path}`, { method: 'POST', headers: { 'x-api-key': process.env.LEADOCEAN_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) : {};
+
+// Who is this? A hint for the agent to confirm on the call, never saved. Licensed data and official APIs only, no scraping:
+// a LinkedIn URL → LeadOcean enrich; an X handle → the X API profile; else the number → LeadOcean reverse. 1 record each.
+async function whoIs({ phone, linkedin, x }) {
+  if (linkedin) {
+    const d = (await lo('/v1/people/enrich', { linkedin_url: linkedin })).data || {}, p = d.profile_data || {}, now = d.contact_data?.contact_current_experiences?.[0] || {};
+    const a = p.profile_address;
+    if (p.profile_full_name) return { name: p.profile_full_name, title: now.job_title || p.profile_headline || '', city: (typeof a === 'string' ? a : a?.city || '').split(',')[0].trim() };
+  }
+  if (x && process.env.X_BEARER_TOKEN) {
+    const u = (await get(`https://api.x.com/2/users/by/username/${x}?user.fields=description,location`, { headers: { authorization: `Bearer ${process.env.X_BEARER_TOKEN}` } })).data;
+    if (u?.name) return { name: u.name, title: '', city: (u.location || '').split(',')[0].trim() };
+  }
+  const d = (await lo('/v2/people/reverse', { phone })).data || {};
+  return { name: d.full_name || '', title: d.job_title || '' };
 }
 
 function deny(req) {
@@ -35,6 +45,9 @@ function deny(req) {
 export async function POST(req) {
   const no = deny(req); if (no) return no;
   const b = await req.json().catch(() => ({}));
+  const linkedin = String(b.linkedin || '').trim(), x = String(b.x || '').trim();
+  if (linkedin && !LINKEDIN.test(linkedin)) return Response.json({ error: 'LinkedIn link must look like linkedin.com/in/name' }, { status: 400 });
+  if (x && !XHANDLE.test(x)) return Response.json({ error: 'X handle must be up to 15 letters, digits or _' }, { status: 400 });
   const ref = String(b.ref || Date.now()), phone = String(b.phone || '').replace(/[\s-]/g, '');
   if (!REF.test(ref)) return Response.json({ error: 'ref must be the draft number' }, { status: 400 });
   if (!PHONE.test(phone)) return Response.json({ error: 'Enter an Indian mobile number as +91 followed by 10 digits' }, { status: 400 });
@@ -49,7 +62,7 @@ export async function POST(req) {
     if (!prof.slots.job1) user_data.opener = `I am calling back about ${prof.slots.role} jobs.`; // known from an earlier call, no post
     user_data.jobs_line = (await withJobLines(prof)) || user_data.jobs_line; // research before the call: what each job looks like
   } else {
-    user_data = newCallData(ref, await whoIs(phone)); // unknown seeker: the agent confirms who it is speaking to first
+    user_data = newCallData(ref, await whoIs({ phone, linkedin, x: x.replace(/^@/, '') })); // unknown seeker: the agent confirms who it is speaking to first
   }
   const body = { agent_id: AGENT, recipient_phone_number: phone, user_data };
   if (process.env.BOLNA_FROM_NUMBER) body.from_phone_number = process.env.BOLNA_FROM_NUMBER;

@@ -618,11 +618,11 @@ export default function Page() {
           </Card>
         </div>
 
-        {run?.picks?.length > 0 && run.profile && "link" in run && rec.current?.id && (
-          <Card n="3" title="Call" id="call" className="mb-6 scroll-mt-24" right={<span className="text-xs text-muted">Bolna phone call · operator</span>}>
-            <CallStep refId={String(rec.current.id)} profile={run.profile} picks={run.picks} />
-          </Card>
-        )}
+        <Card n="3" title="Call" id="call" className="mb-6 scroll-mt-24">
+          {run?.picks?.length > 0 && run.profile && "link" in run && rec.current?.id
+            ? <CallStep refId={String(rec.current.id)} profile={run.profile} picks={run.picks} />
+            : <CallStep />}
+        </Card>
 
         
         <Card n="4" title="Approval queue · mock CRM" className="mb-6"
