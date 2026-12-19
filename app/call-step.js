@@ -16,6 +16,7 @@ export default function CallStep({ refId, profile, picks }) {
   const [call, setCall] = useState(null); // {id, status, secs, ended}
   const [err, setErr] = useState("");
   const [sending, setSending] = useState(false);
+  const [follow, setFollow] = useState(null); // the WhatsApp follow-up text, editable before it opens
   const key = () => getSettings().operator_key || "";
 
   useEffect(() => {
@@ -28,14 +29,24 @@ export default function CallStep({ refId, profile, picks }) {
     return () => clearInterval(t);
   }, [call?.id, call?.status]);
 
+  useEffect(() => { // once the call ends, wait for the after-call facts, then fetch the follow-up message
+    if (!call?.ref || !DONE.includes(call.status) || follow !== null) return;
+    let n = 0;
+    const t = setInterval(async () => {
+      const j = await fetch(`/api/outbound-call?ref=${call.ref}`, { headers: { "x-operator-key": key() } }).then((r) => r.json()).catch(() => null);
+      if (j?.ready) { setFollow(j.text || ""); clearInterval(t); } else if (++n > 15) clearInterval(t);
+    }, 4000);
+    return () => clearInterval(t);
+  }, [call?.ref, call?.status, follow]);
+
   const place = async () => {
-    setErr(""); setSending(true);
+    setErr(""); setSending(true); setFollow(null);
     const body = profile ? { ref: refId, phone, consent } : { phone, consent, about };
     const r = await fetch("/api/outbound-call", { method: "POST", headers: { "content-type": "application/json", "x-operator-key": key() }, body: JSON.stringify(body) }).catch(() => null);
     const j = await r?.json().catch(() => ({}));
     setSending(false);
     if (!r?.ok) return setErr(j?.error || "The call could not be placed.");
-    setCall({ id: j.execution_id, status: j.status || "queued" });
+    setCall({ id: j.execution_id, status: j.status || "queued", ref: j.ref || refId });
   };
 
   const live = call && !DONE.includes(call.status);
@@ -58,6 +69,17 @@ export default function CallStep({ refId, profile, picks }) {
         <button onClick={place} disabled={!valid || !consent || sending || live} className="btn-primary ml-auto rounded-full px-5 py-2.5 font-medium text-white disabled:opacity-50">{sending ? "Placing…" : live ? "On the call" : call ? "Call again" : "Call now"}</button>
       </div>
       {call && <span className={`justify-self-start rounded-full px-3 py-1 text-xs font-medium ${live ? "bg-warn-soft text-warn" : call.status === "completed" ? "bg-ok-soft text-ok" : "bg-soft text-muted"}`} aria-live="polite">{LABEL[call.status] || call.status}{call.secs ? ` · ${Math.round(call.secs)} s` : ""}</span>}
+      {call?.ref && DONE.includes(call.status) && (follow === null
+        ? <p className="text-sm text-muted">Writing the WhatsApp follow-up…</p>
+        : follow
+          ? <div className="grid gap-2 rounded-2xl bg-soft/60 p-3">
+              <b className="text-sm">WhatsApp follow-up</b>
+              <textarea aria-label="Follow-up message" value={follow} onChange={(e) => setFollow(e.target.value)} rows={10} className={`${field} text-sm`} />
+              <a href={`https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(follow)}`} target="_blank" rel="noopener noreferrer"
+                onClick={() => fetch("/api/outbound-call", { method: "PUT", headers: { "content-type": "application/json", "x-operator-key": key() }, body: JSON.stringify({ ref: call.ref }) }).catch(() => {})}
+                className="btn-primary justify-self-start rounded-full px-5 py-2.5 font-medium text-white">Open in WhatsApp</a>
+            </div>
+          : <p className="text-sm text-muted">They asked not to be contacted. No follow-up.</p>)}
       {err && <p className="text-sm text-warn">{err}{/operator key/i.test(err) && <> · <a href="/settings" className="font-medium text-petrol">Settings</a></>}</p>}
     </div>
   );
