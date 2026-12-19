@@ -91,6 +91,7 @@ const HOW = [
   ["peek", "Spot", "A public “looking for work” post on HN, Bluesky, X or Instagram, or one you paste.", "Triggers"],
   ["thinking", "Read", "Role, level, city and urgency, checked against your ICP.", "Job seekers · In ICP"],
   ["laptop", "Match", "Three live Praxy jobs that fit, from one jobs API call.", "Drafted"],
+  ["wave-hello", "Call", "Praxy calls the seeker who asked, with their profile and three jobs. Two minutes, Indian English.", "Called"],
   ["present-left", "Write", "A public reply that helps without pitching, and a DM for when they answer.", "Drafted"],
   ["thumbs-up", "Approve & post", "You approve, copy and post. Nothing is ever sent for you.", "Approved · Posted"],
   ["celebrate", "Sign up", "Replies are read for you; a tracked link ties each sign-up to its post.", "Replied · Signed up"],
@@ -104,9 +105,9 @@ const Progress = ({ n }) => (
   </div>
 );
 
-// One row: six steps on a track. The active step glows; during a run it follows the agent.
+// One row: seven steps on a track. The active step glows; during a run it follows the agent.
 function HowItWorks({ active, live, secRef }) {
-  const WHO = ["Agent", "Agent", "Agent", "Agent", "You", "Tracking"];
+  const WHO = ["Agent", "Agent", "Agent", "You", "Agent", "You", "Tracking"];
   const track = useRef(null);
   useEffect(() => { // on narrow screens, keep the live step in view (sideways only, inside the row)
     const el = track.current, li = el?.querySelectorAll("li")[active];
@@ -119,8 +120,8 @@ function HowItWorks({ active, live, secRef }) {
         <span className="flex items-center gap-1.5 text-xs text-muted">{live && <span className="blink h-1.5 w-1.5 rounded-full bg-ok" />}{live ? "Following this run" : <span className="hidden sm:inline">Agent does 1–4 · you do 5 · tracking does 6</span>}</span>
       </div>
       <div ref={track} className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
-        <ol className="relative grid min-w-[54rem] grid-cols-6 gap-2 rounded-[var(--radius-card)] border border-line bg-paper px-3 py-4 shadow-float">
-          <div aria-hidden className="pointer-events-none absolute left-[8.33%] right-[8.33%] top-[3.25rem] h-0.5 rounded-full bg-line">
+        <ol className="relative grid min-w-[62rem] grid-cols-7 gap-2 rounded-[var(--radius-card)] border border-line bg-paper px-3 py-4 shadow-float">
+          <div aria-hidden className="pointer-events-none absolute left-[7.14%] right-[7.14%] top-[3.25rem] h-0.5 rounded-full bg-line">
             <div className="h-full origin-left rounded-full bg-petrol transition-transform duration-700" style={{ transform: `scaleX(${active / (HOW.length - 1)})` }} />
             <span className="travel absolute inset-0"><i className="absolute -top-[3px] left-0 h-2 w-2 rounded-full bg-sky shadow-[0_0_8px_var(--color-sky)]" /></span>
           </div>
@@ -132,7 +133,7 @@ function HowItWorks({ active, live, secRef }) {
                   <Pose name={pose} className={`h-[6.5rem] w-auto max-w-none ${on ? "bob" : ""}`} />
                 </div>
                 {on && <span aria-hidden className="ping absolute top-0 h-[4.5rem] w-[4.5rem] rounded-full border-2 border-petrol" />}
-                <span className={`mt-2.5 text-[11px] font-semibold ${i === 4 ? "text-ok" : "text-petrol"}`}>{i + 1} · {WHO[i]}</span>
+                <span className={`mt-2.5 text-[11px] font-semibold ${WHO[i] === "You" ? "text-ok" : "text-petrol"}`}>{i + 1} · {WHO[i]}</span>
                 <b className={`text-sm font-semibold transition-colors ${on ? "text-petrol" : ""}`}>{title}</b>
                 <p className="mt-0.5 line-clamp-3 text-xs leading-snug text-muted" title={line}>{line}</p>
                 <span className={`mt-2 rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors ${on ? "bg-petrol text-white" : "bg-soft text-muted"}`}>{stage}</span>
@@ -339,7 +340,7 @@ export default function Page() {
 
   const cur = STAGES.find(([k]) => stages[k]?.status === "run")?.[0];
   const doneN = STAGES.filter(([k]) => ["done", "skip"].includes(stages[k]?.status)).length;
-  const liveStep = busy ? (cur === "write" ? 3 : cur === "score" || cur === "match" ? 2 : cur ? 1 : 0) : stages.write?.status === "done" ? 4 : null;
+  const liveStep = busy ? (cur === "write" ? 4 : cur === "score" || cur === "match" ? 2 : cur ? 1 : 0) : stages.write?.status === "done" ? 3 : null; // after a run, Call is next
   const howStep = liveStep ?? tick % HOW.length;
 
   return (
